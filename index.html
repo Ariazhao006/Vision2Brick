@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6ee">
+  <meta name="description" content="用照片、三维文件和场景扫描设计 LEGO 积木模型，探索校园建筑、AR 预览和实物拼搭。">
+  <title>Vision2Brick · 积木作品展示</title>
+  <link rel="icon" href="showcase/brick.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="showcase/home.css">
+  <link rel="stylesheet" href="showcase/site.css">
+  <script defer src="showcase/home.js"></script>
+  <script defer src="showcase/site.js"></script>
+</head>
+<body>
+<header class="splash" id="top">
+  <canvas id="logo" aria-hidden="true"></canvas>
+  <h1><button id="replay" aria-label="Vision2Brick，重播积木拼字动画">Vision2Brick</button></h1>
+  <nav class="choices" aria-label="选择功能演示">
+    <a class="choice" href="#image" style="--accent:var(--green)">
+      <svg viewBox="0 0 56 56" aria-hidden="true">
+        <rect x="5" y="10" width="46" height="36" rx="6" fill="#e5f0df"/>
+        <circle cx="18" cy="21" r="4.5" fill="#f2c94c" stroke="none"/>
+        <path d="M6 39l11-10 8 6 13-14 13 13v6q0 6-6 6H11q-6 0-5-7Z" fill="#9ac7a5"/>
+      </svg>
+      图片 → 三维 → 积木
+    </a>
+    <a class="choice" href="#model" style="--accent:var(--blue)">
+      <svg viewBox="0 0 56 56" aria-hidden="true">
+        <path d="M28 4 49 16v24L28 52 7 40V16Z" fill="#e1edf9"/>
+        <path d="m7 16 21 12v24L7 40Z" fill="#b2ccec"/>
+        <path d="m28 28 21-12v24L28 52Z" fill="#83a9d6"/>
+        <path d="m18 10 20 12v9"/>
+      </svg>
+      三维文件 → 积木
+    </a>
+    <a class="choice" href="#scene" style="--accent:#a56619">
+      <svg viewBox="0 0 56 56" aria-hidden="true">
+        <path d="M5 17V9q0-4 4-4h8m22 0h8q4 0 4 4v8M5 39v8q0 4 4 4h8m22 0h8q4 0 4-4v-8"/>
+        <path d="m28 12 14 8v16l-14 8-14-8V20Z" fill="#ffe39b"/>
+        <path d="m28 28 14-8v16l-14 8Z" fill="#f2c94c"/>
+        <path d="m14 20 14 8M6 28h44" stroke-dasharray="3 5"/>
+      </svg>
+      场景分割 → 积木
+    </a>
+    <a class="choice" href="#architecture" style="--accent:var(--red)">
+      <svg viewBox="0 0 56 56" aria-hidden="true">
+        <path d="M11 25v22h34V25L28 10Z" fill="#ffe6d9"/>
+        <path d="m5 24 21-18q2-2 4 0l21 18-4 5L28 13 9 29Z" fill="#ee8b74"/>
+        <path d="M23 47V32h10v15" fill="#ee8b74"/>
+        <path d="M6 47h44"/>
+      </svg>
+      参数化建筑
+    </a>
+    <a class="choice" href="#ar" style="--accent:#357573">
+      <svg viewBox="0 0 56 56" aria-hidden="true">
+        <rect x="4" y="12" width="48" height="32" rx="5" fill="#dcf0e8"/>
+        <path d="M10 24v8"/>
+        <path d="M31 17 41 22.5v11L31 39l-10-5.5v-11Z" fill="#9ed0c5"/>
+        <path d="m21 22.5 10 6 10-6M31 29v10"/>
+      </svg>
+      ArUco 预览
+    </a>
+  </nav>
+  <button id="skip" hidden aria-label="跳过动画"></button>
+</header>
+
+<nav class="bar" aria-label="页面导航">
+  <div class="wrap bar-inner">
+    <a class="brand" href="#top"><img src="showcase/brick.svg" alt="" width="30" height="30">Vision2Brick</a>
+    <div class="jumps">
+      <a href="#about">项目背景</a>
+      <details class="catalog">
+        <summary>功能演示</summary>
+        <div>
+          <a href="#image">单图生成</a>
+          <a href="#model">三维文件</a>
+          <a href="#scene">场景分割</a>
+          <a href="#architecture">校园建筑</a>
+          <a href="#editing">模型编辑</a>
+          <a href="#assembly">拼搭说明</a>
+          <a href="#ar">AR 预览</a>
+        </div>
+      </details>
+      <a href="#system">系统架构</a>
+      <a href="#videos">项目视频</a>
+    </div>
+    <div class="links">
+      <a class="key" href="https://github.com/Chairandor/Vision2Brick" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库（新窗口）">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.55v-2.14c-3.22.7-3.89-1.35-3.89-1.35-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.28-5.27-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.47.11-3.07 0 0 .97-.31 3.17 1.19A11 11 0 0 1 12 6.2c.98 0 1.97.13 2.89.39 2.2-1.5 3.17-1.19 3.17-1.19.63 1.6.24 2.78.12 3.07.73.81 1.17 1.84 1.17 3.1 0 4.43-2.71 5.41-5.29 5.7.42.36.79 1.06.79 2.15v3.14c0 .31.2.66.8.55A11.5 11.5 0 0 0 12 .7Z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <a class="key primary" href="https://github.com/Chairandor/Vision2Brick#3-部署与使用" target="_blank" rel="noopener noreferrer">
+        部署指南
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></svg>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <section id="about" class="chapter" aria-labelledby="about-title">
+    <div class="wrap two-col">
+      <div class="copy">
+        <h2 id="about-title">把校园钟塔拼成纪念品</h2>
+        <p>想把每天路过的钟塔拼成一件毕业纪念品，塔身的比例怎么定？屋顶用什么零件？第一块积木该放在哪里？</p>
+        <p>Vision2Brick 把照片和三维数据变成积木设计，列出所需的零件，再给出每一步的拼搭图。</p>
+      </div>
+      <button class="wide" id="tower" aria-label="放大钟塔创作示意图"><img loading="lazy" src="assets/demo/clocktower.jpg" alt="从校园钟塔照片到三维造型与积木纪念品" width="1500" height="750"></button>
+    </div>
+    <div class="wrap assistant">
+      <div>
+        <h3>网页工作台与阶段助手</h3>
+        <p>请助手对照原图检查小鸡的嘴部，再比较修改前后的模型，选择满意的版本。</p>
+      </div>
+      <button class="key" id="assistant">查看对话示例</button>
+    </div>
+  </section>
+
+  <section id="image" class="chapter" aria-labelledby="image-title">
+    <div class="wrap">
+      <div class="intro">
+        <div>
+          <h2 id="image-title">单张图片生成积木模型</h2>
+          <p>从一张图片还原物体的三维外形和颜色，再用标准积木拼出它的模样。</p>
+        </div>
+        <button class="text-link" id="process">小鸡的六个生成阶段</button>
+      </div>
+      <div class="matrix" id="pictures"></div>
+    </div>
+  </section>
+
+  <section id="model" class="chapter" aria-labelledby="model-title">
+    <div class="wrap">
+      <div class="intro">
+        <div>
+          <h2 id="model-title">三维网格与点云</h2>
+          <p>无色网格和点云可指定积木颜色，彩色点云则按原有配色匹配积木。</p>
+        </div>
+        <a class="text-link" href="https://github.com/Chairandor/Vision2Brick/tree/main/docs/examples" target="_blank" rel="noopener noreferrer">下载示例文件</a>
+      </div>
+      <div class="matrix" id="files"></div>
+    </div>
+  </section>
+
+  <section id="scene" class="chapter" aria-labelledby="scene-title">
+    <div class="wrap">
+      <div class="intro">
+        <div>
+          <h2 id="scene-title">从场景中提取物体</h2>
+          <p>搜索“玩偶”，场景中的目标会以绿色高亮显示。选中它，就能提取点云并生成积木模型。</p>
+        </div>
+      </div>
+      <div class="gallery flow" id="scans"></div>
+    </div>
+  </section>
+
+  <section id="architecture" class="chapter" aria-labelledby="architecture-title">
+    <div class="wrap">
+      <div class="intro">
+        <div>
+          <h2 id="architecture-title">参数化建筑</h2>
+          <p>从校园照片生成积木建筑，保留图书馆的斜面、双创中心的屋顶和钟塔的立面。</p>
+        </div>
+      </div>
+      <div id="campus"></div>
+    </div>
+  </section>
+
+  <section class="chapter" id="editing" aria-labelledby="edits-title">
+    <div class="wrap">
+      <div class="intro">
+        <div>
+          <h2 id="edits-title">用一句话修改模型</h2>
+          <p>给狐狸戴上帽子，给苹果添一片叶子，或是把橘子拉长。用自然语言就能修改模型的细节和比例。</p>
+        </div>
+      </div>
+      <div id="changes" class="matrix"></div>
+    </div>
+  </section>
+
+  <section id="assembly" class="chapter" aria-labelledby="assembly-title">
+    <div class="wrap two-col">
+      <div class="copy">
+        <h2 id="assembly-title">跟着说明书拼小鸡</h2>
+        <p>这只小鸡用到了 <strong>156 个零件</strong>和 <strong>8 种颜色</strong>。零件清单按型号和颜色列出用量，说明书标出每一步要加上的积木。</p>
+        <div id="steps" role="group" aria-label="选择说明书中的步骤">
+          <button aria-pressed="true">第 1 步</button><button aria-pressed="false">第 5 步</button>
+          <button aria-pressed="false">第 11 步</button><button aria-pressed="false">第 17 步</button>
+        </div>
+        <button class="text-link" id="parts">查看零件清单和说明书节选</button>
+      </div>
+      <div id="instructions" class="gallery" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="ar" class="chapter" aria-labelledby="ar-title">
+    <div class="wrap">
+      <div class="intro">
+        <div>
+          <h2 id="ar-title">ArUco 预览与实物拼搭</h2>
+          <p>在桌面上放一张 ArUco 标记，用手势旋转虚拟积木。最后一张是我们照着说明书拼出的小鸡。</p>
+        </div>
+      </div>
+      <div id="reality" class="gallery"></div>
+    </div>
+  </section>
+
+  <section class="chapter" id="system" aria-labelledby="system-title">
+    <div class="wrap two-col">
+      <div class="copy">
+        <h2 id="system-title">系统架构</h2>
+        <p>照片、三维文件和场景扫描先转换为三维模型，再由同一套积木生成模块处理。建筑照片则由参数化模块根据墙体、门窗和屋顶的尺寸排列零件。</p>
+        <p>两条路径都能导出 LDraw 积木文件，用来预览模型、统计零件和生成拼搭说明书。</p>
+        <button class="text-link" id="diagram">放大架构图</button>
+      </div>
+      <button class="wide" id="map" aria-label="放大系统架构图"><img loading="lazy" src="assets/demo/architecture.png" width="1800" height="1140" alt="多源输入、三维处理、积木生成、交互与拼搭的系统架构图"></button>
+    </div>
+  </section>
+
+  <section class="chapter" id="videos" aria-labelledby="video-title">
+    <div class="wrap">
+      <h2 id="video-title">项目视频</h2>
+      <div class="cinema">
+        <div class="film" id="walkthrough">
+          <div class="placeholder">
+            <svg viewBox="0 0 72 64" aria-hidden="true">
+              <rect x="5" y="17" width="62" height="43" rx="7" fill="#fafff2" stroke="currentColor" stroke-width="3"/>
+              <rect x="5" y="9" width="62" height="13" rx="4" fill="currentColor"/>
+              <path d="M21 9l-8 13m24-13-8 13M53 9l-8 13" stroke="#fffdf6" stroke-width="6"/>
+              <path d="M29 30v21l18-10.5Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width="2"/>
+            </svg>
+            <h3>完整演示</h3>
+            <p>视频待上线</p>
+          </div>
+        </div>
+        <button type="button" class="film" id="surprise" aria-haspopup="dialog" aria-label="揭晓并播放隐藏彩蛋">
+          <span class="placeholder">
+            <span class="mystery" aria-hidden="true">?</span>
+            <strong>隐藏彩蛋</strong>
+            <span>点击揭晓</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="start" aria-labelledby="start-title">
+    <div class="wrap intro">
+      <div>
+        <h2 id="start-title">部署与使用</h2>
+        <p>第一次使用，可以跟着六步新手教程，在普通电脑上先拼一栋住宅。</p>
+      </div>
+      <div class="links">
+        <a class="key" href="https://github.com/Chairandor/Vision2Brick" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+        <a class="key primary" href="https://github.com/Chairandor/Vision2Brick#3-部署与使用" target="_blank" rel="noopener noreferrer">部署与新手教程 ↗</a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Vision2Brick</span>
+    <a href="https://github.com/Chairandor/Vision2Brick#4-仓库与代码" target="_blank" rel="noopener noreferrer">仓库与代码 ↗</a>
+    <a href="#top">回到顶部 ↑</a>
+  </div>
+</footer>
+
+<dialog id="cinema" aria-labelledby="film-title">
+  <div class="viewer-bar">
+    <strong id="film-title">奶龙彩蛋</strong>
+    <button class="key" id="close-film" aria-label="关闭视频">×</button>
+  </div>
+  <video controls playsinline preload="none" src="showcase/surprise.mp4" aria-label="奶龙彩蛋"></video>
+</dialog>
+
+<dialog id="viewer" aria-labelledby="caption">
+  <div class="viewer-bar">
+    <strong id="caption"></strong>
+    <button class="key" id="magnify" aria-pressed="false" aria-label="放大图片">＋</button>
+    <button class="key" id="close" aria-label="关闭大图">×</button>
+  </div>
+  <div class="viewport"><div class="zoom"></div></div>
+  <div class="pager">
+    <button class="key" id="previous" aria-label="上一张">←</button><span aria-live="polite"></span>
+    <button class="key" id="next" aria-label="下一张">→</button>
+  </div>
+</dialog>
+</body>
+</html>

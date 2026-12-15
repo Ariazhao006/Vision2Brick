@@ -1,0 +1,116 @@
+/* Workbench home screen, scoped to the first viewport. */
+:root {
+  --green: #397a58;
+  --yellow: #f2c94c;
+  --red: #c84b3a;
+  --blue: #345995;
+  --panel: #fffdf7;
+  --ink: #23251f;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0; color: var(--ink);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.splash {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; align-content: center; justify-items: center;
+  min-height: 100vh; min-height: 100svh; padding: 76px 4vw 92px;
+}
+.splash::before {
+  content: ""; position: absolute; inset: 0; z-index: -2;
+  background:
+    radial-gradient(circle at 50% 49%, #f5f2e9 0 6px, transparent 7px),
+    radial-gradient(circle at 49% 46%, #fffefb 0 7px, transparent 8px),
+    radial-gradient(circle at 51% 54%, #8c836962 0 6px, transparent 9px);
+  background-size: 32px 32px;
+  -webkit-mask-image: radial-gradient(ellipse, transparent 35%, #0002 62%, #000a 100%);
+  mask-image: radial-gradient(ellipse, transparent 35%, #0002 62%, #000a 100%);
+}
+h1 {
+  width: min(70vw, 900px, 112vh); aspect-ratio: 7.8;
+  margin: 0 0 clamp(64px, 11vh, 120px); color: var(--green);
+  font-size: min(11vw, 120px); letter-spacing: -.055em; text-align: center;
+}
+#logo { position: absolute; inset: 0; height: 100%; width: 100%; z-index: -1; pointer-events: none }
+.choices {
+  display: grid; width: min(100%, 1130px); gap: clamp(12px, 1.5vw, 24px);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.choice {
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  gap: 18px; min-height: clamp(140px, 13vw, 172px);
+  text-decoration: none; color: var(--ink);
+  font-size: clamp(14px, 1.27vw, 18px); font-weight: 650;
+  background: linear-gradient(155deg, #fffefa, var(--panel) 58%, #f5f1e6);
+  border-radius: 21px; border: 1px solid #d6d1c3;
+  box-shadow: inset 0 2px 2px #fff, inset 0 -2px 2px #b2ab941a,
+              0 5px 0 #dad5c6, 0 6px 0 #c2bdab, 0 13px 21px -7px #53492c38;
+  transition: transform .22s, box-shadow .22s, border-color .22s;
+}
+.choice svg {
+  width: 56px; height: 56px; stroke: var(--accent); fill: none;
+  stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.7;
+  transition: transform .25s cubic-bezier(.2,.9,.3,1.6);
+}
+.choice:hover, .choice:focus-visible {
+  transform: translateY(-5px); border-color: var(--accent);
+  box-shadow: 0 5px 0 var(--accent), 0 18px 26px -8px #53492c40;
+}
+.choice:hover svg { transform: scale(1.08) rotate(-4deg) }
+.choice:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--accent) }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 6px }
+#skip { z-index: 1; position: absolute; inset: 0; width: 100%; background: transparent; border: 0; cursor: pointer }
+#skip:focus-visible { outline-offset: -5px }
+#skip:focus-visible::after { content: "跳过动画"; position: absolute; bottom: 8%; left: 50%; transform: translateX(-50%) }
+[hidden] { display: none }
+.assembling .choices { visibility: hidden }
+.arriving .choice { animation: arrive .46s cubic-bezier(.18,.74,.24,1.14) backwards }
+@keyframes arrive { from { opacity: 0; transform: translateY(30px) } }
+@media (max-width: 960px) {
+  .choices { max-width: 690px; grid-template-columns: repeat(6, 1fr); gap: 20px 14px }
+  .choice { grid-column: span 2; gap: 10px; min-height: 118px }
+  .choice:nth-child(4) { grid-column: 2 / span 2 }
+  .choice svg { width: 44px; height: 44px }
+  h1 { width: 85vw; margin-bottom: 58px }
+}
+@media (max-width: 600px) {
+  .splash { padding: 78px 5vw 80px }
+  h1 { width: 89vw; margin-bottom: 42px }
+  .choices { max-width: 360px; grid-template-columns: 1fr; gap: 15px }
+  .choice, .choice:nth-child(4) {
+    grid-column: 1; flex-direction: row; justify-content: flex-start; padding: 0 23px;
+    min-height: clamp(57px, 8.7svh, 76px); gap: 18px; border-radius: 15px; font-size: 16px;
+  }
+  .choice::after {
+    content: ""; width: 7px; height: 7px; margin-left: auto;
+    border-right: 2px solid #928f85; border-top: 2px solid #928f85; transform: rotate(45deg);
+  }
+  .choice svg { width: 34px; height: 34px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .choice, .choice svg { transition: none }
+}
+
+.splash { background: radial-gradient(ellipse at 50% 42%, #fffdf6, transparent 67%),
+                      linear-gradient(135deg, #ece8dc, #f8f6ef 55%, #e7ecdf) }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .splash h1 { cursor: pointer }
+  .choices a:hover svg { animation: wiggle .56s ease-in-out }
+  @keyframes wiggle {
+    25% { transform: scale(1.12) rotate(-9deg) }
+    65% { transform: scale(1.08) rotate(5deg) }
+  }
+}
+@media (max-width:600px) {
+  .splash h1 { margin-bottom: clamp(26px, 4.6svh, 50px) }
+  .splash { padding-block: max(72px, 11svh) }
+}
+#replay {
+  display: block; width: 100%; height: 100%; font: inherit; color: inherit;
+  border: 0; padding: 0; background: transparent; border-radius: 10px; cursor: pointer;
+}
+h1.drawn { color: transparent; font-size: 0 }
+@media (prefers-reduced-motion: reduce) {
+  .arriving .choice { animation: none }
+}

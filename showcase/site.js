@@ -378,7 +378,15 @@
     return [...points.filter(y => y < end - 8), end];
   }
 
-  let quietUntil = 0, movingUntil = 0, distance = 0, previousTime = 0;
+  let destination = null, inGesture = false, distance = 0, previousTime = 0, previousDelta = 0;
+  function releaseScroll() { destination = null; }
+  window.addEventListener('scrollend', releaseScroll);
+  window.addEventListener('scroll', () => {
+    if (destination !== null && Math.abs(scrollY - destination) < 1) releaseScroll();
+  }, {passive: true});
+  window.addEventListener('resize', releaseScroll);
+  window.addEventListener('pointerdown', releaseScroll);
+  window.addEventListener('keydown', releaseScroll);
   window.addEventListener('wheel', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented ||
         document.querySelector('dialog[open]') || event.target.closest('.catalog, video') ||
@@ -386,22 +394,29 @@
     event.preventDefault();
     const now = performance.now();
     const delta = event.deltaY * (event.deltaMode ? 32 : 1);
-    if (now < movingUntil || now < quietUntil) {
-      quietUntil = now + 145;
-      return;
-    }
-    if (now - previousTime > 160 || delta * distance < 0) distance = 0;
+    const gap = now - previousTime;
+    const reversed = delta * previousDelta < 0;
+    const accelerating = Math.abs(delta) > Math.max(5, Math.abs(previousDelta) * 1.6);
     previousTime = now;
+    previousDelta = delta;
+
+    // Ignore the decaying tail of a swipe, but accept a fresh impulse as
+    // soon as the browser reaches the destination, even before scrollend.
+    if (destination !== null && Math.abs(scrollY - destination) > 8) return;
+    const origin = destination ?? scrollY;
+    if (gap > 85 || reversed) distance = 0;
+    else if (inGesture && !accelerating) return;
     distance += delta;
+    inGesture = false;
     if (Math.abs(distance) < 6) return;
     distance = 0;
+    inGesture = true;
     const points = stops();
-    const top = delta > 0 ? points.find(y => y > scrollY + 4)
-                          : points.reverse().find(y => y < scrollY - 4);
+    const top = delta > 0 ? points.find(y => y > origin + 4)
+                          : points.reverse().find(y => y < origin - 4);
     if (top === undefined) return;
     menu.open = false;
-    movingUntil = now + (reduced.matches ? 180 : 580);
-    quietUntil = now + 145;
+    destination = top;
     window.scrollTo({top, behavior: reduced.matches ? 'instant' : 'smooth'});
   }, {passive: false});
 

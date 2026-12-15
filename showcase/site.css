@@ -89,10 +89,13 @@ p strong { color: var(--accent) }
   background: radial-gradient(ellipse at 55% 20%, #fffefb, #faf8f0);
   border-bottom: 1px solid #dedaca; position: relative; isolation: isolate
 }
+.chapter:not(#start) { min-height: calc(100svh - var(--bar)) }
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html { scroll-snap-type: y mandatory }
+  .splash, .chapter { scroll-snap-align: start; scroll-snap-stop: always }
+}
 @media (min-width: 801px) {
-  .chapter:not(#start) { min-height: min(86svh, 870px) }
   .chapter:is(#image,#model,#editing) { padding-block: clamp(52px, 7svh, 90px) }
-  .chapter:is(#system, #scene) { min-height: min(78svh, 765px) }
 }
 .chapter:nth-child(odd) { background: color-mix(in srgb, var(--accent) 3%, #faf8f1) }
 .chapter:nth-child(odd)::before, .film::before {

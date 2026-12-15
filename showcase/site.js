@@ -355,6 +355,56 @@
   const navigation = [...document.querySelectorAll('.jumps a')];
   const sections = navigation.map(a => $(a.hash));
   const bar = $('.bar');
+  // One wheel gesture advances one chapter. Keep native scrolling inside
+  // dialogs and menus, and leave zoom and horizontal gestures alone.
+  const pages = [...document.querySelectorAll('.splash, .chapter')];
+  function stops() {
+    const end = document.documentElement.scrollHeight - innerHeight;
+    const height = innerHeight - bar.offsetHeight;
+    const points = [0];
+    for (const page of pages) {
+      const top = page.getBoundingClientRect().top + scrollY;
+      const start = Math.max(0, top - bar.offsetHeight);
+      if (start >= end) break;
+      if (start) points.push(start);
+      // Include intermediate stops only when actual content would be cut off.
+      const bottom = page.lastElementChild.getBoundingClientRect().bottom + scrollY;
+      const extra = Math.min(end, bottom - innerHeight + 24);
+      if (extra > start + 26 && !page.matches('.splash')) {
+        const count = Math.ceil((extra - start) / Math.max(100, height * .85));
+        for (let i = 1; i <= count; i++) points.push(start + (extra - start) * i / count);
+      }
+    }
+    return [...points.filter(y => y < end - 8), end];
+  }
+
+  let quietUntil = 0, movingUntil = 0, distance = 0, previousTime = 0;
+  window.addEventListener('wheel', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented ||
+        document.querySelector('dialog[open]') || event.target.closest('.catalog, video') ||
+        Math.abs(event.deltaY) <= Math.abs(event.deltaX) || !event.cancelable) return;
+    event.preventDefault();
+    const now = performance.now();
+    const delta = event.deltaY * (event.deltaMode ? 32 : 1);
+    if (now < movingUntil || now < quietUntil) {
+      quietUntil = now + 145;
+      return;
+    }
+    if (now - previousTime > 160 || delta * distance < 0) distance = 0;
+    previousTime = now;
+    distance += delta;
+    if (Math.abs(distance) < 6) return;
+    distance = 0;
+    const points = stops();
+    const top = delta > 0 ? points.find(y => y > scrollY + 4)
+                          : points.reverse().find(y => y < scrollY - 4);
+    if (top === undefined) return;
+    menu.open = false;
+    movingUntil = now + (reduced.matches ? 180 : 580);
+    quietUntil = now + 145;
+    window.scrollTo({top, behavior: reduced.matches ? 'instant' : 'smooth'});
+  }, {passive: false});
+
   let active;
   function updateNav() {
     const barHeight = bar.offsetHeight;

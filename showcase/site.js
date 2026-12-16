@@ -3,7 +3,7 @@
   const $ = selector => document.querySelector(selector);
 
   // A blank source keeps the placeholder without issuing a media request.
-  const walkthrough = '';
+  const walkthrough = 'showcase/walkthrough.mp4';
 
   // Reuse the report plates from the README. Rectangles are x, y, width, height
   // within the source image. The browser clips them without additional JPEGs.
